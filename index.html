@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dequality - AI-Powered MEDDPICC Value Engineering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        .radial-progress { transform: rotate(-90deg); }
+        .radial-progress-circle { stroke-linecap: round; transition: stroke-dashoffset 0.5s ease-out; }
+        .glass { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.2); }
+        .accent-glow { box-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .typewriter { overflow: hidden; border-right: 2px solid rgba(0, 212, 255, 0.75); white-space: nowrap; animation: typing 2s steps(40, end), blink-caret 0.75s step-end infinite; }
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+        @keyframes blink-caret { from, to { border-color: transparent; } 50% { border-color: rgba(0, 212, 255, 0.75); } }
+    </style>
+</head>
+<body class="min-h-screen text-slate-300 antialiased">
+    <header class="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-lg border-b border-slate-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-400 to-orange-500 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white">Dequality</h1>
+                        <p class="text-xs text-slate-400 tracking-wider uppercase">MEDDPICC Value Engineering</p>
+                    </div>
+                </div>
+                <div id="api-status" class="hidden items-center space-x-2 text-xs">
+                    <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                    <span class="text-green-400">AI Connected</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- API Key Configuration -->
+        <div class="glass rounded-2xl p-4 mb-6 border border-slate-700/50">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    <span class="font-medium text-white">API Configuration</span>
+                </div>
+            </div>
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Mistral API Key</label>
+                    <input id="api-key-input" type="password" class="w-full bg-slate-800/50 border border-slate-600 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/50" placeholder="sk-...">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Model</label>
+                    <select id="model-select" class="w-full bg-slate-800/50 border border-slate-600 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400/50">
+                        <option value="mistral-large-latest">Mistral Large</option>
+                        <option value="mistral-small-latest">Mistral Small</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Stage -->
+        <section id="input-stage" class="fade-in">
+            <div class="glass rounded-2xl p-6 lg:p-8">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-white mb-2">Discovery Call Notes</h2>
+                    <p class="text-slate-400">Paste raw, unstructured notes from your client conversation below</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                    <div class="lg:col-span-3">
+                        <textarea id="notes-textarea" class="w-full h-64 bg-slate-800/50 border border-slate-600 rounded-xl px-4 py-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 resize-none transition-all" placeholder="Paste your discovery call notes here..."></textarea>
+                    </div>
+                    <div class="lg:col-span-1 flex flex-col gap-4">
+                        <button id="generate-sample-btn" class="w-full bg-slate-700 hover:bg-slate-600 text-cyan-300 hover:text-cyan-200 font-medium py-3 px-4 rounded-xl border border-slate-600 transition-all flex items-center justify-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            <span>Generate Sample Notes</span>
+                        </button>
+                        <button id="analyze-btn" class="w-full bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-400 hover:to-cyan-300 text-slate-900 font-semibold py-3 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 accent-glow">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <span>Analyze Deal</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Processing Stage -->
+        <section id="processing-stage" class="hidden fade-in">
+            <div class="glass rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 mx-auto mb-6 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+                <h3 class="text-2xl font-bold text-white mb-2">Analyzing Deal Structure</h3>
+                <p id="processing-text" class="text-slate-400 typewriter mx-auto max-w-md">via Mistral AI...</p>
+            </div>
+        </section>
+
+        <!-- Output Stage -->
+        <section id="output-stage" class="hidden">
+            <div id="scorecard-section" class="fade-in mb-8">
+                <div class="glass rounded-2xl p-6 lg:p-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                        <div class="lg:col-span-1 flex justify-center">
+                            <div class="relative w-48 h-48">
+                                <svg class="w-full h-full radial-progress" viewBox="0 0 120 120">
+                                    <circle cx="60" cy="60" r="54" stroke="#334155" stroke-width="6" fill="none"/>
+                                    <circle id="progress-circle" cx="60" cy="60" r="54" stroke="url(#gradient)" stroke-width="6" fill="none" stroke-dasharray="339.292" stroke-dashoffset="339.292" class="radial-progress-circle"/>
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:1"/>
+                                            <stop offset="100%" style="stop-color:#ff6b35;stop-opacity:1"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <div id="score-value" class="text-4xl font-bold text-white">0</div>
+                                        <div class="text-sm text-slate-400 tracking-wider">DEAL HEALTH</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-2">
+                            <div class="mb-4">
+                                <div id="status-badge" class="inline-block px-4 py-1 rounded-full text-sm font-medium bg-slate-700 text-slate-300 border border-slate-600">Analyzing...</div>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-3">Executive Rationale</h3>
+                            <p id="rationale-text" class="text-slate-300 leading-relaxed mb-6">Loading analysis...</p>
+                            <div class="mb-4"><h4 class="text-lg font-semibold text-white">Next Best Actions</h4></div>
+                            <ul id="actions-list" class="space-y-2"><li class="text-slate-400 italic">Generating recommendations...</li></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="meddpicc-section" class="fade-in mb-8">
+                <div class="glass rounded-2xl p-6 lg:p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-white">MEDDPICC Matrix</h2>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full bg-green-400"></div><span class="text-sm text-slate-400">Qualified</span>
+                            <div class="w-3 h-3 rounded-full bg-yellow-400 ml-3"></div><span class="text-sm text-slate-400">Partially</span>
+                            <div class="w-3 h-3 rounded-full bg-red-400 ml-3"></div><span class="text-sm text-slate-400">Missing</span>
+                        </div>
+                    </div>
+                    <div id="meddpicc-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                </div>
+            </div>
+
+            <div id="brief-section" class="fade-in">
+                <div class="glass rounded-2xl p-6 lg:p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-white">Executive Value Brief</h2>
+                        <button id="copy-brief-btn" class="bg-slate-700 hover:bg-slate-600 text-cyan-300 hover:text-cyan-200 font-medium py-2 px-4 rounded-lg border border-slate-600 transition-all flex items-center space-x-2">
+                            <svg id="copy-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span id="copy-text">Copy Brief to Clipboard</span>
+                        </button>
+                    </div>
+                    <div id="brief-content" class="bg-slate-800/50 rounded-xl p-6 border border-slate-700/50">
+                        <div class="mb-4"><input id="email-subject" type="text" class="w-full bg-transparent border-none text-cyan-400 font-semibold text-lg focus:outline-none" readonly></div>
+                        <div class="space-y-4 text-slate-300">
+                            <p id="brief-salutation" class="text-lg"></p>
+                            <p id="brief-core-challenge"></p>
+                            <p id="brief-art-of-possible"></p>
+                            <p id="brief-quantified-value"></p>
+                            <p id="brief-next-milestone"></p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-700/50">
+                            <p class="text-sm text-slate-500"><strong class="text-cyan-400">Mistral AI Differentiators:</strong> Data sovereignty, open-weights efficiency, private cloud/on-prem deployment options</p>
+                        </div>
+                    </div>
+                    <div id="copy-success" class="hidden mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                        <p class="text-green-400 text-sm font-medium flex items-center"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Brief copied to clipboard!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Stage -->
+        <section id="error-stage" class="hidden fade-in">
+            <div class="glass rounded-2xl p-8 text-center border border-red-500/30 bg-red-500/5">
+                <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-red-400 mb-2">Error</h3>
+                <p id="error-message" class="text-slate-300 mb-6"></p>
+                <button id="back-to-input" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 font-medium py-2 px-6 rounded-lg border border-red-500/30 transition-all">Try Again</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_CONFIG = { baseUrl: 'https://api.mistral.ai/v1', chatEndpoint: '/chat/completions' };
+        const SAMPLE_PROMPT = `Generate realistic discovery call notes for an enterprise B2B SaaS deal. 3-6 sentences. Include: company name, contact, pain points, budget info, technical requirements, decision process, competition, timeline. Return ONLY raw text.`;
+        const ANALYSIS_PROMPT = `You are an expert enterprise sales consultant specializing in MEDDPICC deal qualification. Analyze the discovery call notes and return ONLY valid JSON with this exact structure:
+{
+  "meddpicc_analysis": {
+    "metrics": { "status": "Qualified"|"Partially Qualified"|"Missing", "summary": "...", "evidence": [...] },
+    "economic_buyer": { "status": "Qualified"|"Partially Qualified"|"Missing", "summary": "...", "evidence": [...] },
+    "decision_criteria": { "status": "Qualified"|"Partially Qualified"|"Missing", "summary": "...", "evidence": [...] },
+    "decision_process": { "status": "Qualified"|"Partially Qualified"|"Missing", "summary": "...", "evidence": [...] },
+    "paper_process": { "status": "Qualified"|"Partially Qualified"|"Missing", "summary": "...", "evidence": [...] },
+    "implicated_pain": { "status": "Qualified"|"Partially Qualified"|"Missing", "summary": "...", "evidence": [...] },
+    "champion": { "status": "Qualified"|"Partially Qualified"|"Missing", "summary": "...", "evidence": [...] },
+    "competition": { "status": "Qualified"|"Partially Qualified"|"Missing", "summary": "...", "evidence": [...] }
+  },
+  "deal_health": { "score": 0-100, "rationale": "...", "next_best_actions": [...] },
+  "executive_value_brief": { "email_subject": "...", "salutation": "...", "the_core_challenge": "...", "the_art_of_the_possible": "...", "quantified_value_proposition": "...", "proposed_next_milestone": "..." }
+}
+
+NOTES: {{NOTES}}`;
+
+        let apiKey = localStorage.getItem('mistral_api_key') || '';
+        let selectedModel = localStorage.getItem('mistral_model') || 'mistral-large-latest';
+
+        const apiKeyInput = document.getElementById('api-key-input');
+        const modelSelect = document.getElementById('model-select');
+        const apiStatus = document.getElementById('api-status');
+        const notesTextarea = document.getElementById('notes-textarea');
+        const generateSampleBtn = document.getElementById('generate-sample-btn');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const inputStage = document.getElementById('input-stage');
+        const processingStage = document.getElementById('processing-stage');
+        const outputStage = document.getElementById('output-stage');
+        const errorStage = document.getElementById('error-stage');
+        const errorMessageEl = document.getElementById('error-message');
+        const backToInput = document.getElementById('back-to-input');
+        const scoreValue = document.getElementById('score-value');
+        const statusBadge = document.getElementById('status-badge');
+        const rationaleText = document.getElementById('rationale-text');
+        const actionsList = document.getElementById('actions-list');
+        const progressCircle = document.getElementById('progress-circle');
+        const meddpiccGrid = document.getElementById('meddpicc-grid');
+        const emailSubject = document.getElementById('email-subject');
+        const briefSalutation = document.getElementById('brief-salutation');
+        const briefCoreChallenge = document.getElementById('brief-core-challenge');
+        const briefArtOfPossible = document.getElementById('brief-art-of-possible');
+        const briefQuantifiedValue = document.getElementById('brief-quantified-value');
+        const briefNextMilestone = document.getElementById('brief-next-milestone');
+        const copyBriefBtn = document.getElementById('copy-brief-btn');
+        const copyIcon = document.getElementById('copy-icon');
+        const copyText = document.getElementById('copy-text');
+        const copySuccess = document.getElementById('copy-success');
+        const processingText = document.getElementById('processing-text');
+
+        const statusColors = {
+            'Qualified': 'bg-green-500/20 text-green-400 border-green-500/30',
+            'Partially Qualified': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+            'Missing': 'bg-red-500/20 text-red-400 border-red-500/30'
+        };
+
+        apiKeyInput.value = apiKey;
+        modelSelect.value = selectedModel;
+        apiKeyInput.addEventListener('change', e => { apiKey = e.target.value; localStorage.setItem('mistral_api_key', apiKey); });
+        modelSelect.addEventListener('change', e => { selectedModel = e.target.value; localStorage.setItem('mistral_model', selectedModel); });
+        generateSampleBtn.addEventListener('click', generateSampleNotes);
+        analyzeBtn.addEventListener('click', analyzeDeal);
+        copyBriefBtn.addEventListener('click', copyBriefToClipboard);
+        backToInput.addEventListener('click', () => { inputStage.classList.remove('hidden'); processingStage.classList.add('hidden'); outputStage.classList.add('hidden'); errorStage.classList.add('hidden'); });
+
+        async function callMistral(messages, temperature = 0.7) {
+            const key = apiKeyInput.value.trim() || apiKey;
+            if (!key) throw new Error('Please enter your Mistral API key in the configuration.');
+            const response = await fetch(`${API_CONFIG.baseUrl}${API_CONFIG.chatEndpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+                body: JSON.stringify({ model: selectedModel, messages, temperature, max_tokens: 4000 })
+            });
+            if (!response.ok) {
+                const err = await response.json();
+                throw new Error(err.message || `API Error: ${response.status}`);
+            }
+            return (await response.json()).choices[0].message.content;
+        }
+
+        async function generateSampleNotes() {
+            const btn = generateSampleBtn;
+            btn.disabled = true; btn.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M4 20L20 4"/></svg> Generating...';
+            try {
+                const notes = await callMistral([{ role: 'user', content: SAMPLE_PROMPT }], 0.9);
+                notesTextarea.value = notes.trim().replace(/^["\']|["\']$/g, '');
+                notesTextarea.focus();
+            } catch(err) { showError(err.message); } finally {
+                btn.disabled = false; btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg> Generate Sample Notes';
+            }
+        }
+
+        async function analyzeDeal() {
+            const notes = notesTextarea.value.trim();
+            if (!notes) { alert('Please enter discovery call notes first.'); return; }
+            const key = apiKeyInput.value.trim() || apiKey;
+            if (!key) { useMockAnalysis(notes); return; }
+
+            inputStage.classList.add('hidden'); processingStage.classList.remove('hidden');
+            outputStage.classList.add('hidden'); errorStage.classList.add('hidden');
+            processingText.textContent = 'via Mistral AI...';
+
+            try {
+                const response = await callMistral([
+                    { role: 'system', content: 'You are an expert enterprise sales consultant specializing in MEDDPICC deal qualification. Return ONLY valid JSON.' },
+                    { role: 'user', content: ANALYSIS_PROMPT.replace('{{NOTES}}', notes) }
+                ], 0.3);
+                let analysis;
+                try { analysis = JSON.parse(response); }
+                catch(e) { analysis = JSON.parse(response.match(/\{[\s\S]*\}/)[0]); }
+
+                processingStage.classList.add('hidden'); outputStage.classList.remove('hidden');
+                renderResults(analysis); outputStage.scrollIntoView({ behavior: 'smooth' });
+            } catch(err) { showError(err.message); }
+        }
+
+        function useMockAnalysis(notes) {
+            inputStage.classList.add('hidden'); processingStage.classList.remove('hidden');
+            outputStage.classList.add('hidden'); errorStage.classList.add('hidden');
+            processingText.textContent = 'Generating mock analysis...';
+            setTimeout(() => {
+                processingStage.classList.add('hidden'); outputStage.classList.remove('hidden');
+                renderResults(generateMockFromNotes(notes)); outputStage.scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        }
+
+        function generateMockFromNotes(notes) {
+            const hasBudget = notes.toLowerCase().includes('budget') || notes.includes('$');
+            const hasTiming = notes.toLowerCase().includes('q4') || notes.toLowerCase().includes('quarter') || notes.toLowerCase().includes('deadline');
+            const hasPain = notes.toLowerCase().includes('problem') || notes.toLowerCase().includes('issue') || notes.toLowerCase().includes('challenge');
+            const hasChampion = notes.toLowerCase().includes('mark') || notes.toLowerCase().includes('director') || notes.toLowerCase().includes('contact');
+            let score = 50; if(hasBudget)score+=10; if(hasTiming)score+=10; if(hasPain)score+=10; if(hasChampion)score+=10;
+            score = Math.min(100, Math.max(0, score));
+            const overall = score >= 80 ? 'Qualified' : score >= 50 ? 'Partially Qualified' : 'Missing';
+            const company = notes.split(' ').find(w => w.endsWith('Corp') || w.endsWith('Inc') || w.endsWith('LLC')) || 'the company';
+            return {
+                meddpicc_analysis: {
+                    metrics: { status: hasBudget?'Partially Qualified':'Missing', summary: hasBudget?'Budget and spending information identified.':'No clear metrics found.', evidence: hasBudget?[notes.substring(0,80)]:[] },
+                    economic_buyer: { status: hasBudget?'Qualified':'Missing', summary: hasBudget?'Economic buyer or budget holder mentioned.':'No economic buyer identified.', evidence: hasBudget?[notes.substring(0,60)]:[] },
+                    decision_criteria: { status: 'Partially Qualified', summary: 'Some decision criteria discussed.', evidence: [notes.substring(0,70)] },
+                    decision_process: { status: hasTiming?'Partially Qualified':'Missing', summary: hasTiming?'Decision process timeline mentioned.':'No clear process outlined.', evidence: hasTiming?[notes.substring(0,65)]:[] },
+                    paper_process: { status: 'Partially Qualified', summary: 'Procedural requirements likely exist.', evidence: [notes.substring(0,50)] },
+                    implicated_pain: { status: hasPain?'Qualified':'Partially Qualified', summary: hasPain?'Clear pain points identified.':'Some pain implied.', evidence: hasPain?[notes.substring(0,75)]:[] },
+                    champion: { status: hasChampion?'Qualified':'Missing', summary: hasChampion?'A champion identified.':'No clear champion.', evidence: hasChampion?[notes.substring(0,60)]:[] },
+                    competition: { status: 'Qualified', summary: 'Competitive landscape likely exists.', evidence: [notes.substring(0,65)] }
+                },
+                deal_health: { score, rationale: `Based on notes, this deal shows ${overall.toLowerCase()} status. ${hasChampion?'A champion is identified.':'No champion identified.'} ${hasPain?'Pain points are clear.':'Pain points need clarification.'}`, next_best_actions: [hasChampion?'Leverage champion for introductions.':'Identify a champion.', hasPain?'Quantify pain and build business case.':'Dig deeper to understand pain.'] },
+                executive_value_brief: { email_subject: `Strategic Discussion: Addressing Challenges at ${company}`, salutation: 'Hi there,', the_core_challenge: `Based on discussion, ${company} is facing challenges that require attention.`, the_art_of_the_possible: 'Our solution provides a comprehensive approach with industry-leading technology.', quantified_value_proposition: 'By implementing our solution, expect significant improvements in efficiency and cost savings.', proposed_next_milestone: 'I would like to schedule a follow-up meeting to discuss opportunities in detail.' }
+            };
+        }
+
+        function renderResults(data) {
+            if(!data.meddpicc_analysis || !data.deal_health || !data.executive_value_brief) { showError('Invalid response format'); return; }
+            const score = data.deal_health.score || 0;
+            const dealStatus = getOverallStatus(data.meddpicc_analysis);
+            scoreValue.textContent = score;
+            statusBadge.className = `inline-block px-4 py-1 rounded-full text-sm font-medium ${statusColors[dealStatus]}`;
+            statusBadge.textContent = dealStatus;
+            rationaleText.textContent = data.deal_health.rationale || '';
+            const circumference = 339.292; progressCircle.style.strokeDashoffset = circumference - (score/100)*circumference;
+            actionsList.innerHTML = (data.deal_health.next_best_actions||[]).map(a=>`<li class="flex items-start space-x-3"><div class="w-2 h-2 bg-cyan-400 rounded-full mt-2 flex-shrink-0"></div><span class="text-slate-300">${esc(a)}</span></li>`).join('') || '<li class="text-slate-500 italic">No actions recommended</li>';
+            meddpiccGrid.innerHTML = '';
+            Object.entries(data.meddpicc_analysis).forEach(([k,v])=>{ meddpiccGrid.appendChild(createCard(k,v)); });
+            const b = data.executive_value_brief; emailSubject.value=b.email_subject||''; briefSalutation.textContent=b.salutation||''; briefCoreChallenge.textContent=b.the_core_challenge||''; briefArtOfPossible.textContent=b.the_art_of_the_possible||''; briefQuantifiedValue.textContent=b.quantified_value_proposition||''; briefNextMilestone.textContent=b.proposed_next_milestone||'';
+        }
+
+        function createCard(key, data) {
+            const card = document.createElement('div');
+            card.className = 'bg-slate-800/50 rounded-xl p-4 border border-slate-700/50 hover:border-cyan-400/30 transition-colors';
+            const name = key.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase());
+            const status = data.status || 'Missing';
+            const summary = data.summary || '';
+            const evidence = data.evidence || [];
+            card.innerHTML = `<div class="flex items-center justify-between mb-3"><h3 class="font-semibold text-white">${esc(name)}</h3><span class="px-2 py-1 rounded-full text-xs font-medium ${statusColors[status]}">${status}</span></div><p class="text-slate-400 text-sm mb-3">${esc(summary)}</p>${evidence.length?`<ul class="space-y-1">${evidence.map(e=>`<li class="text-slate-500 text-xs italic">- ${esc(e)}</li>`).join('')}</ul>`:''}`;
+            return card;
+        }
+
+        function getOverallStatus(a) { const s=Object.values(a).map(p=>p.status); if(s.includes('Missing'))return'Partially Qualified'; if(s.includes('Partially Qualified'))return'Partially Qualified'; return'Qualified'; }
+
+        async function copyBriefToClipboard() {
+            const text = `Subject: ${emailSubject.value}\n\n${briefSalutation.textContent}\n\n${briefCoreChallenge.textContent}\n\n${briefArtOfPossible.textContent}\n\n${briefQuantifiedValue.textContent}\n\n${briefNextMilestone.textContent}\n\nBest regards`;
+            if(!text.trim()){alert('No brief content');return;}
+            try { await navigator.clipboard.writeText(text); copyIcon.innerHTML='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>'; copyText.textContent='Copied!'; copyBriefBtn.classList.add('bg-green-500/20','border-green-500/30'); copyBriefBtn.classList.remove('bg-slate-700','border-slate-600'); copySuccess.classList.remove('hidden');
+                setTimeout(()=>{ copyIcon.innerHTML='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>'; copyText.textContent='Copy Brief to Clipboard'; copyBriefBtn.classList.remove('bg-green-500/20','border-green-500/30'); copyBriefBtn.classList.add('bg-slate-700','border-slate-600'); copySuccess.classList.add('hidden'); },2000);
+            } catch(e) { alert('Copy failed: '+e.message); }
+        }
+
+        function showError(msg) { errorMessageEl.textContent=msg; inputStage.classList.add('hidden'); processingStage.classList.add('hidden'); outputStage.classList.add('hidden'); errorStage.classList.remove('hidden'); errorStage.scrollIntoView({behavior:'smooth'}); }
+        function esc(t) { const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+    </script>
+</body>
+</html>
